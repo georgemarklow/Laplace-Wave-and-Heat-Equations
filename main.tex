@@ -1,6 +1,15 @@
 \documentclass{article}
 \usepackage{amsmath}
 \usepackage{graphicx} % Required for inserting images
+\usepackage{listings}
+\usepackage{xcolor}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{black!1},
+  frame=single,
+  breaklines=true
+}
 
 \title{Laplace, Wave and Heat Equations}
 \author{George Marklow}
@@ -9,6 +18,10 @@
 \begin{document}
 
 \maketitle
+
+\tableofcontents
+
+\pagebreak
 
 \section{Introduction}
 
@@ -93,7 +106,7 @@ This classification is analogous to the classification of conic sections in anal
 
 \pagebreak
 
-\section*{Example: Solving Laplace's Equation in a Rectangle}
+\section{Example: Solving Laplace's Equation in a Rectangle}
 
 We solve the Laplace equation:
 \[
@@ -180,7 +193,77 @@ u(x,y) = \sum_{n=1}^\infty
 
 \pagebreak
 
-\section*{Example: Solving the 1D Wave Equation on a String}
+\section{Numerical Solution of Laplace’s Equation}
+
+We want to solve the 2D Laplace equation
+\[
+\nabla^2 u = \frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2} = 0,
+\quad (x,y) \in [0,1]\times[0,1],
+\]
+with boundary conditions
+\[
+u(x,0) = 0, \quad u(x,1) = 1, \quad u(0,y) = 0, \quad u(1,y) = 0.
+\]
+
+\subsection*{1. Discretization (Finite Difference Method)}
+Divide the domain into a uniform grid with spacing $h$.  
+At an interior grid point $(i,j)$, approximate the Laplacian using the \emph{five-point stencil}:
+\[
+u_{i,j} \approx \frac{1}{4}\Big(u_{i+1,j} + u_{i-1,j} + u_{i,j+1} + u_{i,j-1}\Big).
+\]
+
+This means the value at each interior point is the average of its four neighbors.
+
+\subsection*{2. Iterative Solution}
+The system of linear equations can be solved iteratively.
+
+\begin{itemize}
+  \item \textbf{Jacobi method:}
+  \[
+  u_{i,j}^{(k+1)} = \tfrac{1}{4}\Big(u_{i+1,j}^{(k)} + u_{i-1,j}^{(k)} + u_{i,j+1}^{(k)} + u_{i,j-1}^{(k)}\Big).
+  \]
+
+  \item \textbf{Gauss-Seidel method:} Update values in place.
+
+  \item \textbf{Successive Over-Relaxation (SOR):} Apply a relaxation factor $\omega$ to accelerate convergence.
+\end{itemize}
+
+\pagebreak
+
+\subsection*{3. Example: Jacobi Iteration in Python}
+\begin{lstlisting}[language=Python]
+import numpy as np
+import matplotlib.pyplot as plt
+
+# grid size and spacing
+N = 50
+u = np.zeros((N+1, N+1))
+u[:, -1] = 1.0   # top boundary = 1, others = 0
+
+# iterative solver (Jacobi)
+for k in range(5000):
+    u_new = u.copy()
+    for i in range(1, N):
+        for j in range(1, N):
+            u_new[i,j] = 0.25*(u[i+1,j] + u[i-1,j] 
+                             + u[i,j+1] + u[i,j-1])
+    u = u_new
+
+# plot result
+plt.imshow(u, origin='lower', cmap='hot', extent=[0,1,0,1])
+plt.colorbar(label="u(x,y)")
+plt.title("Numerical Solution of Laplace's Equation")
+plt.show()
+\end{lstlisting}
+
+\subsection*{4. Interpretation}
+The solution gives a smooth potential field between $0$ (sides) and $1$ (top).  
+This corresponds to the steady-state temperature distribution in a square plate with fixed boundary conditions.
+
+
+\pagebreak
+
+\section{Example: Solving the 1D Wave Equation on a String}
 
 We solve the wave equation
 \[
@@ -279,7 +362,121 @@ u(x,t) = \sum_{n=1}^\infty
 
 \pagebreak
 
-\section*{Example: Solving the 1D Heat Equation in a Rod}
+\section{Numerical Solution of the 1D Wave Equation}
+
+We consider the wave equation
+\[
+\frac{\partial^2 u}{\partial t^2} = c^2 \frac{\partial^2 u}{\partial x^2},
+\quad 0 < x < L, \; t > 0,
+\]
+with boundary conditions
+\[
+u(0,t) = 0, \quad u(L,t) = 0,
+\]
+and initial conditions
+\[
+u(x,0) = f(x), \quad u_t(x,0) = g(x).
+\]
+
+\subsection*{1. Discretization of Space and Time}
+Let $\Delta x$ be the spatial step and $\Delta t$ the time step.  
+Define grid points
+\[
+x_i = i \Delta x, \quad t^n = n \Delta t,
+\]
+and approximate $u(x_i,t^n)$ by $u_i^n$.
+
+\subsection*{2. Finite Difference Approximations}
+Second derivative in time:
+\[
+\frac{\partial^2 u}{\partial t^2}(x_i,t^n) \approx 
+\frac{u_i^{n+1} - 2u_i^n + u_i^{n-1}}{(\Delta t)^2}.
+\]
+
+Second derivative in space:
+\[
+\frac{\partial^2 u}{\partial x^2}(x_i,t^n) \approx 
+\frac{u_{i+1}^n - 2u_i^n + u_{i-1}^n}{(\Delta x)^2}.
+\]
+
+\subsection*{3. Discrete Update Formula}
+Substituting into the PDE:
+\[
+\frac{u_i^{n+1} - 2u_i^n + u_i^{n-1}}{(\Delta t)^2}
+= c^2 \frac{u_{i+1}^n - 2u_i^n + u_{i-1}^n}{(\Delta x)^2}.
+\]
+
+Rearranging:
+\[
+u_i^{n+1} = 2u_i^n - u_i^{n-1} 
++ \lambda^2 \left( u_{i+1}^n - 2u_i^n + u_{i-1}^n \right),
+\]
+where
+\[
+\lambda = \frac{c \Delta t}{\Delta x}.
+\]
+
+\subsection*{4. Stability Condition}
+For stability, the CFL condition requires
+\[
+\lambda \leq 1.
+\]
+
+\subsection*{5. Initial Step}
+To start the scheme, we use the initial conditions:
+\[
+u_i^0 = f(x_i),
+\]
+and
+\[
+u_i^1 = u_i^0 + \Delta t \, g(x_i) 
++ \frac{\lambda^2}{2}\left(u_{i+1}^0 - 2u_i^0 + u_{i-1}^0\right).
+\]
+
+\pagebreak
+
+\subsection*{6. Example: Python Implementation}
+\begin{lstlisting}[language=Python]
+import numpy as np
+import matplotlib.pyplot as plt
+
+# parameters
+L = 1.0
+N = 100
+dx = L / N
+c = 1.0
+dt = 0.005
+steps = 300
+lambda_sq = (c*dt/dx)**2
+
+# grid and initial condition
+x = np.linspace(0, L, N+1)
+u0 = np.sin(np.pi * x)     # f(x)
+u = u0.copy()
+u_prev = u0.copy()
+u_prev[:] = u0[:] - dt*0   # g(x)=0
+
+# first time step
+u_next = np.zeros_like(u)
+u_next[1:-1] = (u[1:-1] + lambda_sq/2*(u[2:] - 2*u[1:-1] + u[:-2]))
+
+# time stepping
+for n in range(1, steps):
+    u_prev, u, u_next = u, u_next, u_prev
+    u_next[1:-1] = (2*u[1:-1] - u_prev[1:-1] +
+                   lambda_sq*(u[2:] - 2*u[1:-1] + u[:-2]))
+
+plt.plot(x,u)
+plt.title("Numerical Wave Equation Solution")
+plt.show()
+\end{lstlisting}
+
+\subsection*{7. Interpretation}
+This scheme simulates vibrations of a string fixed at both ends.  
+The parameter $\lambda = \tfrac{c\Delta t}{\Delta x}$ controls stability and wave speed accuracy.
+
+\pagebreak
+\section{Example: Solving the 1D Heat Equation in a Rod}
 
 We solve the heat equation
 \[
@@ -359,6 +556,104 @@ u(x,t) = \sum_{n=1}^\infty
 \sin\!\left(\frac{n\pi x}{L}\right)\,
 e^{-\alpha \left(\tfrac{n\pi}{L}\right)^2 t}.
 \]
+
+\pagebreak
+
+\section{Numerical Solution of the 1D Heat Equation}
+
+We consider the heat equation
+\[
+\frac{\partial u}{\partial t} = \alpha \frac{\partial^2 u}{\partial x^2},
+\quad 0 < x < L, \; t > 0,
+\]
+with boundary conditions
+\[
+u(0,t) = 0, \quad u(L,t) = 0,
+\]
+and initial condition
+\[
+u(x,0) = f(x).
+\]
+
+\subsection*{1. Discretization of Space and Time}
+Let $\Delta x$ be the spatial step and $\Delta t$ the time step.  
+Define grid points
+\[
+x_i = i \Delta x, \quad t^n = n \Delta t,
+\]
+and approximate $u(x_i,t^n)$ by $u_i^n$.
+
+\subsection*{2. Finite Difference Approximations}
+Time derivative:
+\[
+\frac{\partial u}{\partial t}(x_i,t^n) \approx 
+\frac{u_i^{n+1} - u_i^n}{\Delta t}.
+\]
+
+Second derivative in space:
+\[
+\frac{\partial^2 u}{\partial x^2}(x_i,t^n) \approx 
+\frac{u_{i+1}^n - 2u_i^n + u_{i-1}^n}{(\Delta x)^2}.
+\]
+
+\subsection*{3. Explicit Scheme (Forward Time, Central Space)}
+Substituting into the PDE:
+\[
+\frac{u_i^{n+1} - u_i^n}{\Delta t} =
+\alpha \frac{u_{i+1}^n - 2u_i^n + u_{i-1}^n}{(\Delta x)^2}.
+\]
+
+Rearranging:
+\[
+u_i^{n+1} = u_i^n + \lambda \left( u_{i+1}^n - 2u_i^n + u_{i-1}^n \right),
+\]
+where
+\[
+\lambda = \frac{\alpha \Delta t}{(\Delta x)^2}.
+\]
+
+\subsection*{4. Stability Condition}
+For stability, we require
+\[
+\lambda \leq \tfrac{1}{2}.
+\]
+
+\subsection*{5. Example: Python Implementation}
+\begin{lstlisting}[language=Python]
+import numpy as np
+import matplotlib.pyplot as plt
+
+# parameters
+L = 1.0
+N = 50
+dx = L / N
+alpha = 0.01
+dt = 0.0005
+steps = 2000
+lam = alpha * dt / dx**2
+
+# grid and initial condition
+x = np.linspace(0, L, N+1)
+u = np.sin(np.pi * x)   # f(x) = sin(pi x)
+u[0] = u[-1] = 0        # boundary conditions
+
+# time stepping
+for n in range(steps):
+    u_new = u.copy()
+    u_new[1:-1] = u[1:-1] + lam*(u[2:] - 2*u[1:-1] + u[:-2])
+    u = u_new
+
+plt.plot(x,u,label="timestep="+str(steps))
+plt.title("Numerical Heat Equation Solution")
+plt.xlabel("x")
+plt.ylabel("u(x,t)")
+plt.legend()
+plt.show()
+\end{lstlisting}
+
+\subsection*{6. Interpretation}
+The scheme simulates diffusion or heat conduction.  
+The solution decays smoothly over time and approaches the steady state $u(x,t) \to 0$.
 
 \pagebreak
 
