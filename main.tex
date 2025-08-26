@@ -1,0 +1,365 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{graphicx} % Required for inserting images
+
+\title{Laplace, Wave and Heat Equations}
+\author{George Marklow}
+\date{August 2025}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection*{Laplace’s Equation – Elliptic PDE}
+\[
+\nabla^2 u = 0
+\]
+
+\textbf{Classification:} Elliptic \\
+\textbf{Nature:} Describes steady-state or equilibrium situations where nothing changes with time. \\[6pt]
+\textbf{Examples:}
+\begin{itemize}
+  \item Electrostatics (electric potential in a charge-free region).
+  \item Steady-state heat conduction (temperature distribution when it no longer changes with time).
+  \item Fluid flow (incompressible, irrotational flow potential).
+\end{itemize}
+
+Physically, elliptic equations smooth things out: if you know the boundary values, the solution inside is uniquely determined and smooth.
+
+\subsection*{Wave Equation – Hyperbolic PDE}
+\[
+\frac{\partial^2 u}{\partial t^2} = c^2 \nabla^2 u
+\]
+
+\textbf{Classification:} Hyperbolic \\
+\textbf{Nature:} Describes propagation of waves or disturbances with finite speed. \\[6pt]
+\textbf{Examples:}
+\begin{itemize}
+  \item Vibrations of a string or membrane.
+  \item Sound waves in air.
+  \item Electromagnetic waves in free space.
+\end{itemize}
+
+Physically, solutions have \emph{characteristics} (wave fronts) along which information travels at speed $c$. They preserve sharp features like pulses or discontinuities.
+
+\subsection*{Heat Equation – Parabolic PDE}
+\[
+\frac{\partial u}{\partial t} = \alpha \nabla^2 u
+\]
+
+\textbf{Classification:} Parabolic \\
+\textbf{Nature:} Models diffusion processes, where something spreads out over time. \\[6pt]
+\textbf{Examples:}
+\begin{itemize}
+  \item Heat conduction in a rod or solid.
+  \item Diffusion of pollutants in water.
+  \item Option pricing in financial mathematics (Black--Scholes equation).
+\end{itemize}
+
+Physically, disturbances spread out and smooth over time. Unlike the wave equation, signals propagate infinitely fast (though rapidly damped).
+
+\pagebreak
+
+\section{General Classification of Second-Order PDEs in Two Variables}
+
+A general second-order PDE in two variables $(x,y)$ can be written as:
+\[
+A \frac{\partial^2 u}{\partial x^2} + B \frac{\partial^2 u}{\partial x \partial y} + C \frac{\partial^2 u}{\partial y^2} + \text{(lower-order terms)} = 0,
+\]
+where $A$, $B$, and $C$ are coefficients that may depend on $x, y, u$, or its first derivatives.
+
+\medskip
+The classification depends on the discriminant:
+\[
+D = B^2 - 4AC
+\]
+
+\begin{itemize}
+  \item \textbf{Elliptic:} $D < 0$ \quad (e.g., Laplace’s equation).
+  \item \textbf{Parabolic:} $D = 0$ \quad (e.g., Heat equation).
+  \item \textbf{Hyperbolic:} $D > 0$ \quad (e.g., Wave equation).
+\end{itemize}
+
+This classification is analogous to the classification of conic sections in analytic geometry.
+
+\subsection*{Summary of Behavior}
+\begin{itemize}
+  \item \textbf{Elliptic (Laplace):} Steady-state, no time evolution, smooth interpolation from boundaries.
+  \item \textbf{Hyperbolic (Wave):} Oscillatory, finite-speed propagation, waves + vibrations.
+  \item \textbf{Parabolic (Heat):} Time-dependent, diffusion/smoothing, infinite-speed spreading.
+\end{itemize}
+
+\pagebreak
+
+\section*{Example: Solving Laplace's Equation in a Rectangle}
+
+We solve the Laplace equation:
+\[
+\frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2} = 0, 
+\quad 0 < x < L,\; 0 < y < H,
+\]
+with boundary conditions
+\[
+u(0,y) = 0,\quad u(L,y) = 0,\quad u(x,0) = 0,\quad u(x,H) = f(x).
+\]
+
+\subsection*{Step 1: Separation of Variables}
+Assume a solution of the form
+\[
+u(x,y) = X(x)Y(y).
+\]
+Substitute into Laplace’s equation:
+\[
+X''(x)Y(y) + X(x)Y''(y) = 0
+\quad \Rightarrow \quad 
+\frac{X''(x)}{X(x)} = -\frac{Y''(y)}{Y(y)} = -\lambda.
+\]
+
+\subsection*{Step 2: Solve for $X(x)$}
+We get the ODE
+\[
+X''(x) + \lambda X(x) = 0,
+\]
+with boundary conditions $X(0)=0$ and $X(L)=0$.  
+This has non-trivial solutions only if
+\[
+\lambda = \left(\frac{n\pi}{L}\right)^2, \quad n=1,2,3,\dots
+\]
+with eigenfunctions
+\[
+X_n(x) = \sin\left(\frac{n\pi x}{L}\right).
+\]
+
+\subsection*{Step 3: Solve for $Y(y)$}
+We now solve
+\[
+Y''(y) - \left(\frac{n\pi}{L}\right)^2 Y(y) = 0,
+\]
+which has the general solution
+\[
+Y_n(y) = A_n \sinh\!\left(\frac{n\pi y}{L}\right) + B_n \cosh\!\left(\frac{n\pi y}{L}\right).
+\]
+The boundary condition $u(x,0)=0$ implies $Y_n(0)=0$, so $B_n=0$.  
+Thus
+\[
+Y_n(y) = A_n \sinh\!\left(\frac{n\pi y}{L}\right).
+\]
+
+\subsection*{Step 4: General Solution}
+The solution is a Fourier sine series:
+\[
+u(x,y) = \sum_{n=1}^\infty A_n \sinh\!\left(\frac{n\pi y}{L}\right) 
+\sin\!\left(\frac{n\pi x}{L}\right).
+\]
+
+\subsection*{Step 5: Apply Top Boundary Condition}
+At $y=H$,
+\[
+u(x,H) = f(x) = \sum_{n=1}^\infty A_n \sinh\!\left(\frac{n\pi H}{L}\right) 
+\sin\!\left(\frac{n\pi x}{L}\right).
+\]
+
+So the Fourier coefficients are
+\[
+A_n = \frac{2}{L \sinh\!\left(\tfrac{n\pi H}{L}\right)} 
+\int_0^L f(x)\, \sin\!\left(\frac{n\pi x}{L}\right)\, dx.
+\]
+
+\subsection*{Final Solution}
+\[
+u(x,y) = \sum_{n=1}^\infty 
+\left[
+\frac{2}{L \sinh\!\left(\tfrac{n\pi H}{L}\right)} 
+\int_0^L f(x)\, \sin\!\left(\frac{n\pi x}{L}\right)\, dx
+\right]
+\sinh\!\left(\frac{n\pi y}{L}\right)
+\sin\!\left(\frac{n\pi x}{L}\right).
+\]
+
+\pagebreak
+
+\section*{Example: Solving the 1D Wave Equation on a String}
+
+We solve the wave equation
+\[
+\frac{\partial^2 u}{\partial t^2} = c^2 \frac{\partial^2 u}{\partial x^2}, 
+\quad 0 < x < L,\; t > 0,
+\]
+with boundary conditions
+\[
+u(0,t) = 0, \quad u(L,t) = 0,
+\]
+and initial conditions
+\[
+u(x,0) = f(x), \quad u_t(x,0) = g(x).
+\]
+
+\subsection*{Step 1: Separation of Variables}
+Assume a solution of the form
+\[
+u(x,t) = X(x)T(t).
+\]
+Substitute into the PDE:
+\[
+X(x) T''(t) = c^2 X''(x) T(t).
+\]
+Dividing through:
+\[
+\frac{T''(t)}{c^2 T(t)} = \frac{X''(x)}{X(x)} = -\lambda.
+\]
+
+\subsection*{Step 2: Solve the Spatial Equation}
+\[
+X''(x) + \lambda X(x) = 0, 
+\quad X(0)=0,\; X(L)=0.
+\]
+Non-trivial solutions exist if
+\[
+\lambda = \left(\frac{n\pi}{L}\right)^2, \quad n=1,2,3,\dots
+\]
+with eigenfunctions
+\[
+X_n(x) = \sin\!\left(\frac{n\pi x}{L}\right).
+\]
+
+\subsection*{Step 3: Solve the Time Equation}
+\[
+T''(t) + \left(\frac{n\pi c}{L}\right)^2 T(t) = 0.
+\]
+General solution:
+\[
+T_n(t) = A_n \cos\!\left(\frac{n\pi c}{L} t\right) 
++ B_n \sin\!\left(\frac{n\pi c}{L} t\right).
+\]
+
+\subsection*{Step 4: General Series Solution}
+\[
+u(x,t) = \sum_{n=1}^\infty 
+\left[
+A_n \cos\!\left(\frac{n\pi c}{L} t\right) 
++ B_n \sin\!\left(\frac{n\pi c}{L} t\right)
+\right]
+\sin\!\left(\frac{n\pi x}{L}\right).
+\]
+
+\subsection*{Step 5: Apply Initial Conditions}
+At $t=0$:
+\[
+u(x,0) = f(x) = \sum_{n=1}^\infty A_n \sin\!\left(\frac{n\pi x}{L}\right).
+\]
+So the Fourier sine coefficients are
+\[
+A_n = \frac{2}{L} \int_0^L f(x)\, \sin\!\left(\frac{n\pi x}{L}\right)\, dx.
+\]
+
+For the velocity condition:
+\[
+u_t(x,0) = g(x) 
+= \sum_{n=1}^\infty \frac{n\pi c}{L} B_n \sin\!\left(\frac{n\pi x}{L}\right).
+\]
+Thus
+\[
+B_n = \frac{2}{n\pi c} \int_0^L g(x)\, \sin\!\left(\frac{n\pi x}{L}\right)\, dx.
+\]
+
+\subsection*{Final Solution}
+\[
+u(x,t) = \sum_{n=1}^\infty 
+\left[
+\left(\frac{2}{L} \int_0^L f(x)\, \sin\!\left(\frac{n\pi x}{L}\right)\, dx \right)
+\cos\!\left(\frac{n\pi c}{L} t\right)
++
+\left(\frac{2}{n\pi c} \int_0^L g(x)\, \sin\!\left(\frac{n\pi x}{L}\right)\, dx \right)
+\sin\!\left(\frac{n\pi c}{L} t\right)
+\right]
+\sin\!\left(\frac{n\pi x}{L}\right).
+\]
+
+\pagebreak
+
+\section*{Example: Solving the 1D Heat Equation in a Rod}
+
+We solve the heat equation
+\[
+\frac{\partial u}{\partial t} = \alpha \frac{\partial^2 u}{\partial x^2}, 
+\quad 0 < x < L, \; t > 0,
+\]
+with boundary conditions
+\[
+u(0,t) = 0, \quad u(L,t) = 0,
+\]
+and initial condition
+\[
+u(x,0) = f(x).
+\]
+
+\subsection*{Step 1: Separation of Variables}
+Assume a solution of the form
+\[
+u(x,t) = X(x) T(t).
+\]
+Substitute into the PDE:
+\[
+X(x) T'(t) = \alpha X''(x) T(t).
+\]
+Dividing through:
+\[
+\frac{T'(t)}{\alpha T(t)} = \frac{X''(x)}{X(x)} = -\lambda.
+\]
+
+\subsection*{Step 2: Solve the Spatial Equation}
+\[
+X''(x) + \lambda X(x) = 0, 
+\quad X(0)=0,\; X(L)=0.
+\]
+Non-trivial solutions exist if
+\[
+\lambda = \left(\frac{n\pi}{L}\right)^2, \quad n=1,2,3,\dots
+\]
+with eigenfunctions
+\[
+X_n(x) = \sin\!\left(\frac{n\pi x}{L}\right).
+\]
+
+\subsection*{Step 3: Solve the Time Equation}
+\[
+T'(t) + \alpha \lambda T(t) = 0.
+\]
+For $\lambda = \left(\tfrac{n\pi}{L}\right)^2$:
+\[
+T_n(t) = e^{-\alpha \left(\tfrac{n\pi}{L}\right)^2 t}.
+\]
+
+\subsection*{Step 4: General Series Solution}
+\[
+u(x,t) = \sum_{n=1}^\infty A_n 
+\sin\!\left(\frac{n\pi x}{L}\right)
+e^{-\alpha \left(\tfrac{n\pi}{L}\right)^2 t}.
+\]
+
+\subsection*{Step 5: Apply Initial Condition}
+At $t=0$:
+\[
+u(x,0) = f(x) = \sum_{n=1}^\infty A_n \sin\!\left(\frac{n\pi x}{L}\right).
+\]
+
+Thus the Fourier coefficients are
+\[
+A_n = \frac{2}{L} \int_0^L f(x)\, \sin\!\left(\frac{n\pi x}{L}\right)\, dx.
+\]
+
+\subsection*{Final Solution}
+\[
+u(x,t) = \sum_{n=1}^\infty 
+\left[
+\frac{2}{L} \int_0^L f(x)\, \sin\!\left(\frac{n\pi x}{L}\right)\, dx
+\right]
+\sin\!\left(\frac{n\pi x}{L}\right)\,
+e^{-\alpha \left(\tfrac{n\pi}{L}\right)^2 t}.
+\]
+
+\pagebreak
+
+\end{document}
